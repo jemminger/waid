@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jemminger.waid",
+      "sha256_cert_fingerprints": ["66:E0:0E:EE:FF:5A:D4:54:88:6E:EA:F9:27:DC:CA:F4:37:BB:96:BC:2C:91:56:D8:C7:D2:77:35:E8:BB:38:4F"]
+    }
+  }
+]

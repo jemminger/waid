@@ -15,10 +15,10 @@
   import { getVersion } from '@tauri-apps/api/app';
   import { cloak } from '#lib/cloak.svelte.ts';
   import { getStorageMode, setStorageMode, getSyncEmail } from '#lib/sync-settings.ts';
-  import { sendMagicLink, completeMagicLink, signOut, onAuthChange, checkForSignInLink } from '#lib/auth.ts';
+  import { sendMagicLink, completeMagicLink, signOut, onAuthChange, checkForSignInLink, extractSignInLink } from '#lib/auth.ts';
   import { activateLocalProvider, activateSyncedProvider, getProvider } from '#lib/providers/index.ts';
   import type { StorageMode, AuthState, SyncStatus } from '#lib/types.ts';
-  import { onOpenUrl } from '@tauri-apps/plugin-deep-link';
+  import { onOpenUrl, getCurrent as getLaunchUrls } from '@tauri-apps/plugin-deep-link';
   import { SyncedProvider } from '#lib/providers/synced-provider.ts';
   import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '#lib/components/ui/card/index.ts';
   import { Button } from '#lib/components/ui/button/index.ts';
@@ -183,23 +183,27 @@
     return () => { if (unsubAuth) unsubAuth(); };
   });
 
-  // Listen for deep link auth callbacks
-  $effect(() => {
-    const unlisten = onOpenUrl(async (urls: string[]) => {
-      for (const url of urls) {
-        if (url.startsWith('waid://auth-callback')) {
-          const params = new URL(url.replace('waid://', 'https://placeholder/'));
-          const link = params.searchParams.get('link');
-          if (link) {
-            try {
-              await completeMagicLink(decodeURIComponent(link));
-            } catch (err) {
-              syncError = String(err);
-            }
-          }
-        }
+  // Complete magic-link sign-in from deep links: links that arrive while the app
+  // is running (onOpenUrl) and the link that launched it (getCurrent, needed on
+  // mobile cold start). A link can be delivered by both, so handle each once.
+  const handledSignInLinks = new Set<string>();
+
+  async function handleDeepLinks(urls: string[] | null) {
+    for (const url of urls ?? []) {
+      const link = extractSignInLink(url);
+      if (!link || handledSignInLinks.has(link)) continue;
+      handledSignInLinks.add(link);
+      try {
+        await completeMagicLink(link);
+      } catch (err) {
+        syncError = String(err);
       }
-    });
+    }
+  }
+
+  $effect(() => {
+    const unlisten = onOpenUrl(handleDeepLinks);
+    getLaunchUrls().then(handleDeepLinks).catch(() => {});
     return () => { unlisten.then((fn: () => void) => fn()); };
   });
 

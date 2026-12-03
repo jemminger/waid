@@ -9,10 +9,30 @@ import {
 import { getFirebaseAuth } from './firebase';
 import { getSyncEmail, setSyncEmail } from './sync-settings';
 
+const AUTH_CALLBACK_URL = 'https://waid-19eea.web.app/auth-callback';
+
 const ACTION_CODE_SETTINGS = {
-  url: 'https://waid-19eea.web.app/auth-callback',
+  url: AUTH_CALLBACK_URL,
   handleCodeInApp: true,
 };
+
+/**
+ * Pull the Firebase sign-in link out of a URL the OS handed the app.
+ * - waid://auth-callback?link=<encoded link>: the hosted callback page's redirect
+ *   (desktop, and Android when the https App Link isn't verified)
+ * - https://waid-19eea.web.app/auth-callback?...: a verified Android App Link;
+ *   the URL itself is the sign-in link
+ */
+export function extractSignInLink(url: string): string | null {
+  if (url.startsWith('waid://auth-callback')) {
+    const query = url.split('?')[1] ?? '';
+    return new URLSearchParams(query).get('link');
+  }
+  if (url.startsWith(AUTH_CALLBACK_URL)) {
+    return url;
+  }
+  return null;
+}
 
 export async function sendMagicLink(email: string): Promise<void> {
   const auth = getFirebaseAuth();

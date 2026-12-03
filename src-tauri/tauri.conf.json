@@ -46,6 +46,13 @@
           "pathPrefix": [
             "/auth-callback"
           ]
+        },
+        {
+          "scheme": [
+            "waid"
+          ],
+          "host": "auth-callback",
+          "appLink": false
         }
       ]
     },
