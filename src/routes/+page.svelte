@@ -626,7 +626,10 @@
 <Dialog bind:open={modalOpen}>
   <DialogContent onOpenAutoFocus={(e) => { e.preventDefault(); nameInputRef?.focus(); }}
     onkeydown={(e: KeyboardEvent) => {
-      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      const isSave =
+        (e.key === 'Enter' && (e.metaKey || e.ctrlKey || e.shiftKey)) ||
+        (e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey));
+      if (isSave) {
         e.preventDefault();
         if (editingTask) handleSave();
         else handleCreate();
