@@ -1,5 +1,7 @@
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { clsx, twMerge } from "tailwind-variants";
+
+// clsx's argument shape: strings, arrays, and { class: condition } objects.
+export type ClassValue = Parameters<typeof clsx>[number];
 
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
