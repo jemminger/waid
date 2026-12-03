@@ -32,6 +32,11 @@ jobs:
           rustup target add aarch64-apple-darwin
           rustup target add x86_64-apple-darwin
 
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22 # SvelteKit 3 needs >=22.17
+
       - name: Install bun
         uses: oven-sh/setup-bun@v2
 
@@ -78,6 +83,11 @@ jobs:
       - name: Set Android environment
         run: |
           echo "NDK_HOME=$ANDROID_HOME/ndk/30.0.14904198" >> $GITHUB_ENV
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22 # SvelteKit 3 needs >=22.17
 
       - name: Install bun
         uses: oven-sh/setup-bun@v2
