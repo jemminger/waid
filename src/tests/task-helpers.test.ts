@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { formatTimestamp } from '$lib/dates';
-import type { Task } from '$lib/types';
+import { formatTimestamp } from '#lib/dates.ts';
+import type { Task } from '#lib/types.ts';
 
 // These helpers are defined in +page.svelte, replicated here for testing
 function getTaskTitle(task: Task): string {

@@ -23,7 +23,7 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
   BaseDirectory: { AppData: 26 },
 }));
 
-vi.mock('$lib/db', () => ({
+vi.mock('#lib/db.ts', () => ({
   closeDb: () => mockCloseDb(),
 }));
 
@@ -38,7 +38,7 @@ beforeEach(() => {
 
 describe('exportDb', () => {
   it('reads db from AppData and writes to user-chosen destination', async () => {
-    const { exportDb } = await import('$lib/settings');
+    const { exportDb } = await import('#lib/settings.ts');
 
     const fakeData = new Uint8Array([1, 2, 3]);
     mockSave.mockResolvedValue('/users/me/Desktop/backup.db');
@@ -59,7 +59,7 @@ describe('exportDb', () => {
   });
 
   it('does nothing when user cancels save dialog', async () => {
-    const { exportDb } = await import('$lib/settings');
+    const { exportDb } = await import('#lib/settings.ts');
 
     mockSave.mockResolvedValue(null);
 
@@ -72,7 +72,7 @@ describe('exportDb', () => {
 
 describe('importDb', () => {
   it('stages the chosen file, swaps it in for the db, then reloads', async () => {
-    const { importDb } = await import('$lib/settings');
+    const { importDb } = await import('#lib/settings.ts');
 
     const fakeData = new Uint8Array([4, 5, 6]);
     mockOpen.mockResolvedValue('/users/me/backup.db');
@@ -96,7 +96,7 @@ describe('importDb', () => {
   });
 
   it('does nothing when user cancels open dialog', async () => {
-    const { importDb } = await import('$lib/settings');
+    const { importDb } = await import('#lib/settings.ts');
 
     mockOpen.mockResolvedValue(null);
 
@@ -111,7 +111,7 @@ describe('importDb', () => {
 
 describe('resetDb', () => {
   it('closes and removes the db from AppData, then reloads', async () => {
-    const { resetDb } = await import('$lib/settings');
+    const { resetDb } = await import('#lib/settings.ts');
 
     await resetDb();
 

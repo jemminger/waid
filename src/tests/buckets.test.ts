@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import groupCompletedTasks, { getOpenTasks } from '$lib/buckets';
-import type { Task } from '$lib/types';
+import groupCompletedTasks, { getOpenTasks } from '#lib/buckets.ts';
+import type { Task } from '#lib/types.ts';
 
 function makeTask(overrides: Partial<Task> = {}): Task {
   return {

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import "../app.css";
-	import { getTheme, applyTheme } from "$lib/theme";
-	import { initWindowState } from "$lib/window-state";
-	import { cloak } from "$lib/cloak.svelte";
+	import { getTheme, applyTheme } from "#lib/theme.ts";
+	import { initWindowState } from "#lib/window-state.ts";
+	import { cloak } from "#lib/cloak.svelte.ts";
 
 	let { children } = $props();
 	let cloakFading = $state(false);

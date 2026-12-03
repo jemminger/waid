@@ -1,12 +1,7 @@
 import { defineConfig } from 'vitest/config';
-import path from 'path';
 
+// #lib/* resolves through the "imports" field in package.json.
 export default defineConfig({
-  resolve: {
-    alias: {
-      '$lib': path.resolve('./src/lib'),
-    },
-  },
   test: {
     include: ['src/**/*.test.ts'],
   },
