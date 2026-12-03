@@ -445,7 +445,7 @@
   }
 </script>
 
-<div class="min-h-screen bg-muted"
+<div class="min-h-screen bg-muted" role="presentation"
   ontouchstart={handleTouchStart}
   ontouchmove={handleTouchMove}
   ontouchend={handleTouchEnd}

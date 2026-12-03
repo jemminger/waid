@@ -1,6 +1,5 @@
 import { save, open } from '@tauri-apps/plugin-dialog';
 import { readFile, writeFile, remove, rename, BaseDirectory } from '@tauri-apps/plugin-fs';
-import { relaunch } from '@tauri-apps/plugin-process';
 import { closeDb } from './db';
 
 const DB_FILENAME = import.meta.env.DEV ? 'waid-dev.db' : 'waid.db';

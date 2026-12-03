@@ -12,6 +12,6 @@
 		"ui": "$lib/components/ui",
 		"hooks": "$lib/hooks"
 	},
-	"typescript": false,
+	"typescript": true,
 	"registry": "https://shadcn-svelte.com/registry"
 }

@@ -1,17 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock Tauri plugins
-const mockJoin = vi.fn();
 const mockSave = vi.fn();
 const mockOpen = vi.fn();
 const mockReadFile = vi.fn();
 const mockWriteFile = vi.fn();
 const mockRemove = vi.fn();
-const mockRelaunch = vi.fn();
-
-vi.mock('@tauri-apps/api/path', () => ({
-  join: (...args: unknown[]) => mockJoin(...args),
-}));
+const mockRename = vi.fn();
+const mockCloseDb = vi.fn();
+const mockReload = vi.fn();
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({
   save: (...args: unknown[]) => mockSave(...args),
@@ -22,16 +19,21 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
   readFile: (...args: unknown[]) => mockReadFile(...args),
   writeFile: (...args: unknown[]) => mockWriteFile(...args),
   remove: (...args: unknown[]) => mockRemove(...args),
+  rename: (...args: unknown[]) => mockRename(...args),
   BaseDirectory: { AppData: 26 },
 }));
 
-vi.mock('@tauri-apps/plugin-process', () => ({
-  relaunch: (...args: unknown[]) => mockRelaunch(...args),
+vi.mock('$lib/db', () => ({
+  closeDb: () => mockCloseDb(),
 }));
+
+// settings.ts picks the db filename from the Vite mode
+const DB_FILENAME = import.meta.env.DEV ? 'waid-dev.db' : 'waid.db';
+const DB_IMPORT_TMP = DB_FILENAME + '.import';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockJoin.mockImplementation((...parts: string[]) => Promise.resolve(parts.join('/')));
+  vi.stubGlobal('window', { location: { reload: mockReload } });
 });
 
 describe('exportDb', () => {
@@ -46,10 +48,10 @@ describe('exportDb', () => {
     await exportDb();
 
     expect(mockSave).toHaveBeenCalledWith({
-      defaultPath: 'waid.db',
+      defaultPath: DB_FILENAME,
       filters: [{ name: 'SQLite Database', extensions: ['db'] }],
     });
-    expect(mockReadFile).toHaveBeenCalledWith('waid.db', { baseDir: 26 });
+    expect(mockReadFile).toHaveBeenCalledWith(DB_FILENAME, { baseDir: 26 });
     expect(mockWriteFile).toHaveBeenCalledWith(
       '/users/me/Desktop/backup.db',
       fakeData,
@@ -69,13 +71,12 @@ describe('exportDb', () => {
 });
 
 describe('importDb', () => {
-  it('reads user-chosen file and writes to AppData, then relaunches', async () => {
+  it('stages the chosen file, swaps it in for the db, then reloads', async () => {
     const { importDb } = await import('$lib/settings');
 
     const fakeData = new Uint8Array([4, 5, 6]);
     mockOpen.mockResolvedValue('/users/me/backup.db');
     mockReadFile.mockResolvedValue(fakeData);
-    mockWriteFile.mockResolvedValue(undefined);
 
     await importDb();
 
@@ -84,8 +85,14 @@ describe('importDb', () => {
       multiple: false,
     });
     expect(mockReadFile).toHaveBeenCalledWith('/users/me/backup.db');
-    expect(mockWriteFile).toHaveBeenCalledWith('waid.db', fakeData, { baseDir: 26 });
-    expect(mockRelaunch).toHaveBeenCalled();
+    expect(mockWriteFile).toHaveBeenCalledWith(DB_IMPORT_TMP, fakeData, { baseDir: 26 });
+    expect(mockCloseDb).toHaveBeenCalled();
+    expect(mockRemove).toHaveBeenCalledWith(DB_FILENAME, { baseDir: 26 });
+    expect(mockRename).toHaveBeenCalledWith(DB_IMPORT_TMP, DB_FILENAME, {
+      oldPathBaseDir: 26,
+      newPathBaseDir: 26,
+    });
+    expect(mockReload).toHaveBeenCalled();
   });
 
   it('does nothing when user cancels open dialog', async () => {
@@ -97,19 +104,19 @@ describe('importDb', () => {
 
     expect(mockReadFile).not.toHaveBeenCalled();
     expect(mockWriteFile).not.toHaveBeenCalled();
-    expect(mockRelaunch).not.toHaveBeenCalled();
+    expect(mockCloseDb).not.toHaveBeenCalled();
+    expect(mockReload).not.toHaveBeenCalled();
   });
 });
 
 describe('resetDb', () => {
-  it('removes db file from AppData and relaunches', async () => {
+  it('closes and removes the db from AppData, then reloads', async () => {
     const { resetDb } = await import('$lib/settings');
-
-    mockRemove.mockResolvedValue(undefined);
 
     await resetDb();
 
-    expect(mockRemove).toHaveBeenCalledWith('waid.db', { baseDir: 26 });
-    expect(mockRelaunch).toHaveBeenCalled();
+    expect(mockCloseDb).toHaveBeenCalled();
+    expect(mockRemove).toHaveBeenCalledWith(DB_FILENAME, { baseDir: 26 });
+    expect(mockReload).toHaveBeenCalled();
   });
 });
